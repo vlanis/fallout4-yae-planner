@@ -2,7 +2,7 @@
 
 A character build planner for the Fallout 4 mod [You Are Exceptional](https://www.nexusmods.com/fallout4/mods/76739) (YAE) by Augoeides. YAE replaces Fallout 4's perk chart with Fallout 3 / New Vegas-style skills, tag skills, traits, backgrounds and skill-gated perks. The planner lets you lay out a whole character before you play: S.P.E.C.I.A.L., tags, traits, background, skill points and perks. It keeps track of every budget the mod uses.
 
-It is a single web page (`index.html`) with no install and no server. Open it in a browser, or use the published copy: https://claude.ai/artifact/RtQc8Ut6cBgVoneAna9GcX (private until it's shared from the page's Share menu).
+It is a single web page (`index.html`) with no install and no server. Download it and open it in any modern browser, or put it on any static web host.
 
 ## What it does
 
@@ -57,7 +57,7 @@ YAE's menu lets you trade 25 skill points for 1 perk point. Use the counter unde
 ## Saving and sharing
 
 - **Saved automatically.** Your build is stored in this browser and comes back when you reopen the page.
-- **The link is the build.** The page address ends with `#b-…`, a short code for the whole build (about 50 characters for a typical build). Copy the link, or use the page's Share → Copy link, and anyone who opens it gets the same build.
+- **The link is the build.** The page address ends with `#b-…`, a short code for the whole build (about 50 characters for a typical build). Copy the page address and anyone who opens it gets the same build.
 - **Save and share box.** *Copy build code* copies the code on its own. *Load code below* accepts a code or a full link. *Reset build* (tap twice) starts over.
 
 ## Limits
@@ -75,8 +75,8 @@ YAE's menu lets you trade 25 skill points for 1 perk point. Use the counter unde
 | `index.html` | The whole app. The game data is embedded as JSON in `<script id="yaedata">`. |
 | `tools/extract/` | Node scripts that read the installed mod and regenerate that JSON. See [its README](tools/extract/README.md). |
 | `tests/planner.test.js` | jsdom smoke tests: `npm i jsdom`, then `node tests/planner.test.js`. |
-| `TargetMods/` | Copies of the YAE mod and the LoreOut plugins the data was checked against. |
-| `LoreOut-vs-YAE.md` | What LoreOut changes in YAE, perk by perk, and what the planner originally got wrong. |
+| `TargetMods/` | Versions and SHA-256 checksums of the YAE and LoreOut files the data was read from. The mod files themselves aren't included. |
+| `LoreOut-vs-YAE.md` | What the LoreOut modpack changes in YAE, perk by perk. |
 | `CLAUDE.md` | Detailed notes on rules, data model and conventions. |
 
 The mod requires Fallout 4 v1.10.163.
