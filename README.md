@@ -21,7 +21,7 @@ It is a single web page (`index.html`) with no install and no server. Download i
 Work from top to bottom; the page is laid out in the order you make choices in game.
 
 1. **Rules.** At the top, pick *You Are Exceptional* or *LoreOut*.
-2. **S.P.E.C.I.A.L.** Spend the 21 creation points with − and +. Tick *Bobblehead* when you plan to collect that attribute's bobblehead.
+2. **S.P.E.C.I.A.L.** Spend the 21 creation points with − and +. Tick *Bobblehead* when you plan to collect that attribute's bobblehead. Tick *You're SPECIAL!* on the one attribute you'll raise with that book: it adds 1, up to 10.
 3. **Traits.** Pick 2 (3 once you take NeverEnding Backstory). Picked traits show their full text below the list. Traits that change skills, such as Extrovert or Vertically Challenged, apply to the skill cards right away.
 4. **Backgrounds.** Pick 1. A card below shows its quote, skill changes, bonus perks and starting gear. Its bonus perks are free and appear as dashed "background" chips; perklines gain ranks at levels 1, 10 and 20.
 5. **General perks** and **SPECIAL perks** (the Training perks). Each Training rank costs a perk point and raises its attribute by 1. You can take one only while the attribute, counting the bobblehead, is below 10.
@@ -45,7 +45,7 @@ A number turns red when you're over budget. Once the S.P.E.C.I.A.L. section has 
 ### When you took something matters
 
 Skill points from a level-up use the Intelligence and Educated you had at that moment; the mod doesn't pay them back for earlier levels. So the planner asks when you took them:
-- Each Intelligence Training rank and the Intelligence bobblehead show a *taken at level* / *found at level* box on the Intelligence card.
+- Each Intelligence Training rank, the Intelligence bobblehead and the You're SPECIAL! book (when it's on Intelligence) show a *taken at* / *found at* / *read at level* box on the Intelligence card.
 - Educated shows one under General perks.
 
 New picks use your current level. Change the number to match your plan. Something taken while at level N counts from the level-up to N+1.

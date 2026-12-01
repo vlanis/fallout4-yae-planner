@@ -41,13 +41,14 @@ Perk names, ranks, requirements and descriptions are the in-game ones. Rank coun
 
 All state lives in one object `S`. It is saved to `localStorage` under the key `yae-planner-v1`, and also kept in the page URL as `#b-<code>` (`syncHash()`, 300 ms after each `save()`, via `location.replace` so it adds no history entries). On load, and on `hashchange`, a code in the URL wins over the saved build (`fromHash()`). The Save and share box copies and loads the same code; Load also accepts a full link.
 
-**Build code** (`encode()` / `decode()`): a byte layout, base62-encoded (`0-9A-Za-z`) because the artifact host only passes a plain `#name` (letters, digits, hyphens) between the artifact link and `location.hash`. The first byte is the format version (1). Then come:
+**Build code** (`encode()` / `decode()`): a byte layout, base62-encoded (`0-9A-Za-z`) because the artifact host only passes a plain `#name` (letters, digits, hyphens) between the artifact link and `location.hash`. The first byte is the format version (2; version 1 had no book fields and still decodes). Then come:
 - the rule set, the level, and the name as UTF-8;
 - per attribute, one byte of creation − 1 and Training ranks, followed by a bobblehead mask;
 - the Training and bobblehead levels, then the Educated level;
 - the skill-point mask and values;
 - the tag mask, the trait mask, the background index and trades;
-- the perks, as varint(index gap × 16 + rank).
+- the perks, as varint(index gap × 16 + rank);
+- version 2 adds the book (attribute index + 1, or 0) and the level it was read at.
 
 Numbers are 7-bit varints. A typical build is about 50 characters; a heavy level-60 build is about 200.
 
@@ -60,6 +61,8 @@ S = {
   spec: { S:{c,l,b,tl,bl}, ... }, // c = creation points (1-10), l = Training ranks (0-9), b = bobblehead,
                                // tl = level each Training rank was taken at, bl = level the bobblehead was found at
   edu: 2,                      // level Educated was taken at
+  book: "" | "S".."L",         // attribute raised by the one "You're SPECIAL!" book
+  bookLv: 1,                   // level the book was read at
   alloc: { "Handguns": 12 },   // skill points spent per skill (on top of everything else)
   tags: ["Handguns", ...],
   perks: { "Handguns::Pistol Proficiency": 2, "General::Educated": 1 },  // id -> picked rank
@@ -98,6 +101,7 @@ Requirement tokens: `Lv N`, `<Skill> N`, `<Attribute> N`, `<Attribute> at most N
 | Skill → perk point trade | 25 skill points for 1 perk point | `ControllerScript.SkillPointExchange*` |
 | Training (SPECIAL) perks | 9 ranks, base attribute must be below 10, each costs a perk point, raises base by 1 | perk records, `QF_yaePerksQuest` |
 | Bobblehead | raises base attribute by 1 (so it counts toward the Training cap and toward skills) and can reach 11 | YAE's `QF_PerksQuest` |
+| You're SPECIAL! book | vanilla book, one per game: opens the S.P.E.C.I.A.L. menu for one point, raising one base attribute by 1 but not past 10. It counts toward the Training cap and, from the next level-up, toward Intelligence skill points. YAE recalculates skills when the level-up menu closes. The planner assumes the book is read before any bobblehead for that attribute (a bobblehead first could leave the attribute already at 10). | vanilla behaviour (book text is in localized strings, not readable from the plugin); `LevelUpMenuScript` |
 | Traits | pick 2, +1 with NeverEnding Backstory | `yaeTraitsNumber` |
 | Backgrounds | pick 1; skill changes; bonus perks are free (perklines rank up at levels 1/10/20, 2-rank at 1/10, Pre-war Presence at 1/5/10/15/20) | `QF_yaeBackgroundsQuest`, `SkillPointsTriggerScript` |
 | Skill cap | 100 | `PRKF/yaePerkMenu.ini` |

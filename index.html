@@ -146,7 +146,7 @@ button:disabled{opacity:.35;cursor:not-allowed;border-color:var(--line)}
   <div class="row"><input id="name" type="text" placeholder="Build name, for example Stealth sniper" aria-label="Build name" style="flex:1 1 260px"><input id="q" type="search" placeholder="Search perks, traits, backgrounds…" aria-label="Search" style="flex:1 1 220px"></div>
 
   <h2>S.P.E.C.I.A.L.</h2>
-  <p class="note" style="margin-top:0">Every attribute starts at 1, with 21 points to spend. Each skill starts at 2 × its attribute + Luck (Gambling and Opportunity use Luck only). Training ranks and bobbleheads raise the base attribute, so they raise skills and skill points too. A bobblehead can take an attribute to 11.</p>
+  <p class="note" style="margin-top:0">Every attribute starts at 1, with 21 points to spend. Each skill starts at 2 × its attribute + Luck (Gambling and Opportunity use Luck only). Training ranks, bobbleheads and the one You're SPECIAL! book raise the base attribute, so they raise skills and skill points too. The book can raise any one attribute up to 10. A bobblehead can take an attribute to 11.</p>
   <div class="spec" id="spec"></div>
 
   <h2>Traits <span class="cnt" id="trCount"></span></h2>
@@ -228,7 +228,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // tl = level each Training rank was taken at, bl = level the bobblehead was found at
 const blankSpec=()=>Object.fromEntries(ATTR.map(([k])=>[k,{c:1,l:0,b:false,tl:[],bl:1}]));
-const blank=()=>({name:"",level:1,rs:"y",spec:blankSpec(),alloc:{},tags:[],perks:{},traits:[],bg:"",trade:0,edu:2});
+const blank=()=>({name:"",level:1,rs:"y",spec:blankSpec(),alloc:{},tags:[],perks:{},traits:[],bg:"",trade:0,edu:2,book:"",bookLv:1});
+// book = attribute letter raised by the "You're SPECIAL!" book (one per game), bookLv = level it was read at
 const clampLv=v=>Math.max(1,Math.min(300,Math.floor(v)||1));
 let S=blank();
 const open=new Set();
@@ -248,9 +249,10 @@ function clean(o){
   b.name=String(o.name||"").slice(0,80);
   b.level=Math.max(1,Math.min(300,Math.floor(+o.level)||1));
   for(const n of NAMES){const v=+(o.alloc||{})[n];if(v>0)b.alloc[n]=Math.floor(v)}
-  for(const[k]of ATTR){const a=(o.spec||{})[k]||{};
-    const c=Math.max(1,Math.min(DEF.acap,Math.floor(+a.c)||1));
-    const l=Math.max(0,Math.min(TR_MAX,DEF.acap-c,Math.floor(+a.l)||0));
+  b.book=ATTR.some(([k])=>k===o.book)?o.book:"";b.bookLv=clampLv(+o.bookLv||1);
+  for(const[k]of ATTR){const a=(o.spec||{})[k]||{},bk=b.book===k?1:0;
+    const c=Math.max(1,Math.min(DEF.acap-bk,Math.floor(+a.c)||1));
+    const l=Math.max(0,Math.min(TR_MAX,DEF.acap-bk-c,Math.floor(+a.l)||0));
     const tl=(Array.isArray(a.tl)?a.tl:[]).map(x=>clampLv(+x)).slice(0,l);while(tl.length<l)tl.push(2);tl.sort((x,y)=>x-y);
     b.spec[k]={c,l,b:!!a.b,tl,bl:clampLv(+a.bl||1)}}
   b.edu=clampLv(+o.edu||2);
@@ -280,7 +282,7 @@ const maskOf=(list,has)=>list.reduce((m,x,i)=>has(x)?m+2**i:m,0);
 const inMask=(m,i)=>Math.floor(m/2**i)%2===1;
 function encode(s){
   const o=[],v=x=>{x=Math.max(0,Math.floor(x)||0);do{const b=x%128;x=Math.floor(x/128);o.push(x?b+128:b)}while(x)};
-  o.push(1,s.rs==="l"?1:0);v(s.level);
+  o.push(2,s.rs==="l"?1:0);v(s.level);
   const nm=[...new TextEncoder().encode(s.name)];v(nm.length);o.push(...nm);
   ATTR.forEach(([k])=>{const a=s.spec[k];o.push((a.c-1)*16+a.l)});
   o.push(maskOf(ATTR,([k])=>s.spec[k].b));
@@ -292,6 +294,7 @@ function encode(s){
   v(s.bg?BGS.findIndex(b=>b.n===s.bg)+1:0);v(s.trade);
   const pk=Object.entries(s.perks).map(([id,r])=>[PIDX[id],r]).filter(([i])=>i!==undefined).sort((a,b)=>a[0]-b[0]);
   v(pk.length);let prev=0;for(const[i,r]of pk){v((i-prev)*16+r);prev=i}
+  v(s.book?ATTR.findIndex(([k])=>k===s.book)+1:0);v(s.bookLv); // added in version 2
   return "b-"+toB62(o);
 }
 function decode(code){
@@ -299,7 +302,7 @@ function decode(code){
   const b=fromB62(m[1]);let p=0;
   const u=()=>{if(p>=b.length)throw new Error("short");return b[p++]};
   const v=()=>{let x=0,mul=1,c;do{c=u();x+=(c%128)*mul;mul*=128}while(c>=128);return x};
-  if(u()!==1)throw new Error("version");
+  const ver=u();if(ver!==1&&ver!==2)throw new Error("version");
   const o={rs:u()===1?"l":"y",level:v()};
   const nl=v();if(p+nl>b.length)throw new Error("short");o.name=new TextDecoder().decode(new Uint8Array(b.slice(p,p+nl)));p+=nl;
   o.spec={};ATTR.forEach(([k])=>{const x=u();o.spec[k]={c:Math.floor(x/16)+1,l:x%16}});
@@ -311,6 +314,7 @@ function decode(code){
   const trm=v();o.traits=TRAITS.filter((t,i)=>inMask(trm,i)).map(t=>t.n);
   const bi=v();o.bg=bi&&BGS[bi-1]?BGS[bi-1].n:"";o.trade=v();
   const pc=v();o.perks={};let prev=0;for(let j=0;j<pc;j++){const x=v();prev+=Math.floor(x/16);if(ALLP[prev])o.perks[ALLP[prev]]=x%16}
+  if(ver>=2){const bi=v();o.book=bi&&ATTR[bi-1]?ATTR[bi-1][0]:"";o.bookLv=v()}
   return o;
 }
 let lastHash="",hashT=0;
@@ -322,7 +326,8 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncHa
 try{const r=localStorage.getItem(KEY);if(r)S=clean(JSON.parse(r))}catch(e){}
 const fromLink=fromHash(); // a build in the link wins over the one saved in this browser
 
-const attr=k=>S.spec[k].c+S.spec[k].l+(S.spec[k].b?1:0);
+const bookOn=k=>S.book===k?1:0;
+const attr=k=>S.spec[k].c+S.spec[k].l+bookOn(k)+(S.spec[k].b?1:0);
 const hasT=n=>S.traits.includes(n);
 const specUsed=()=>ATTR.reduce((a,[k])=>a+S.spec[k].c-1,0);
 const laterUsed=()=>ATTR.reduce((a,[k])=>a+S.spec[k].l,0);
@@ -333,7 +338,7 @@ const trMax=()=>DEF.traits+(rank("General::NeverEnding Backstory")?1:0);
 // skill points
 // Skill points are paid on each level-up with the Intelligence and perks you have at that moment (not retroactive).
 // Something taken while at level N first counts on the level-up to N+1.
-const intAt=n=>{const a=S.spec.I;return a.c+a.tl.filter(x=>x<=n).length+(a.b&&a.bl<=n?1:0)};
+const intAt=n=>{const a=S.spec.I;return a.c+a.tl.filter(x=>x<=n).length+(a.b&&a.bl<=n?1:0)+(S.book==="I"&&S.bookLv<=n?1:0)};
 const eduAt=n=>rank("General::Educated")&&S.edu<=n;
 const perAt=L=>hasT("Underdog Adventure")?0:DEF.per+(hasT("Built Different")?0:intAt(L-1)*DEF.intMod)+(eduAt(L-1)?DEF.edu:0);
 const perLevel=()=>perAt(S.level+1); // what the next level-up pays
@@ -401,10 +406,11 @@ function renderSpec(){
     return `<div class="card at" data-at="${k}">
       <div class="L" aria-hidden="true">${k}</div><div class="nm"><span class="skn" data-pid="ATTR::${k}" tabindex="0">${n}</span></div><div class="tot" aria-label="${n} total">${t}</div>
       <div class="ln">Creation <span class="ctl"><button data-k="${k}" data-ad="c" data-s="-1" aria-label="${n} creation minus">−</button><input type="number" data-k="${k}" data-af="c" value="${a.c}" aria-label="${n} at creation"><button data-k="${k}" data-ad="c" data-s="1" aria-label="${n} creation plus">+</button></span></div>
-      <div class="ln">${a.l?`+${a.l} from ${n} Training`:"No training ranks"}
-        <label class="bob"><input type="checkbox" data-bob="${k}" ${a.b?"checked":""}>Bobblehead</label></div>
-      ${k==="I"&&(a.l||a.b)?`<div class="ln lv">${a.l?`Training taken at level ${a.tl.map((x,i)=>`<input type="number" min="1" max="300" data-tl="${i}" value="${x}" aria-label="Intelligence Training rank ${i+1} taken at level">`).join("")}`:""}${a.b?` Bobblehead found at level <input type="number" min="1" max="300" data-bl value="${a.bl}" aria-label="Intelligence bobblehead found at level">`:""}</div>`:""}
-      <div class="pips">${Array.from({length:Math.max(11,cap+1)},(_,i)=>`<i class="${i<a.c+a.l?"on":i<t?"ex":""}"></i>`).join("")}</div></div>`}).join("");
+      <div class="ln">${a.l?`+${a.l} from ${n} Training`:"No training ranks"}${bookOn(k)?", +1 from the book":""}
+        <label class="bob"><input type="checkbox" data-bob="${k}" ${a.b?"checked":""}>Bobblehead</label>
+        <label class="bob" title="The You're SPECIAL! book raises one attribute by 1, up to 10"><input type="checkbox" data-book="${k}" ${bookOn(k)?"checked":""} ${!bookOn(k)&&a.c+a.l>=cap?"disabled":""}>You're SPECIAL!</label></div>
+      ${k==="I"&&(a.l||a.b||bookOn(k))?`<div class="ln lv">${a.l?`Training taken at level ${a.tl.map((x,i)=>`<input type="number" min="1" max="300" data-tl="${i}" value="${x}" aria-label="Intelligence Training rank ${i+1} taken at level">`).join("")}`:""}${a.b?` Bobblehead found at level <input type="number" min="1" max="300" data-bl value="${a.bl}" aria-label="Intelligence bobblehead found at level">`:""}${bookOn(k)?` Book read at level <input type="number" min="1" max="300" data-bookl value="${S.bookLv}" aria-label="You're SPECIAL! read at level">`:""}</div>`:""}
+      <div class="pips">${Array.from({length:Math.max(11,cap+1)},(_,i)=>`<i class="${i<a.c+a.l+bookOn(k)?"on":i<t?"ex":""}"></i>`).join("")}</div></div>`}).join("");
   $("sperks").innerHTML=ATTR.map(([k,n])=>{const a=S.spec[k],t=attr(k),can=a.l<TR_MAX&&t<cap;
     const why=a.l>=TR_MAX?"All ranks taken":t>=cap?`${n} is ${t}, so no more ranks`:`${n} is ${t}, next rank raises it to ${t+1}`;
     return `<div class="card tp${a.l?" picked":""}">
@@ -415,7 +421,7 @@ function renderSpec(){
 }
 function setAttr(k,f,v){
   const a=S.spec[k],cap=DEF.acap;
-  if(f==="c"){const room=DEF.pool-(specUsed()-(a.c-1));a.c=Math.max(1,Math.min(cap-a.l,room+1,Math.round(v)||1))}
+  if(f==="c"){const room=DEF.pool-(specUsed()-(a.c-1));a.c=Math.max(1,Math.min(cap-a.l-bookOn(k),room+1,Math.round(v)||1))}
   else{v=Math.round(v)||0;
     if(v>a.l){while(a.l<v&&a.l<TR_MAX&&attr(k)<cap)a.l++}
     else a.l=Math.max(0,v);
@@ -442,7 +448,7 @@ function stats(){
   $("sum").innerHTML=`<p style="margin:0"><b>${esc(S.name||"Unnamed build")}</b>, level ${S.level}, ${esc(RULES[S.rs].name)} rules.</p>${ud}
    <p>Skill points: ${total()} earned (${levelPts()} from ${S.level-1} level-up${S.level===2?"":"s"}, each paid with the Intelligence and Educated you had at that moment${bonusPts()?`; plus ${bonusPts()} from Equivalent Exchange`:""}${S.trade?`; minus ${DEF.trade*S.trade} traded`:""}), ${spent()} spent${left<0?`, <span class="warn">${-left} over budget</span>`:""}. Next level-up: ${perLevel()} (${hasT("Underdog Adventure")?"none with Underdog Adventure":`${DEF.per}${hasT("Built Different")?" flat, Built Different":` + Intelligence ${intAt(S.level)}`}${eduAt(S.level)?` + Educated ${DEF.edu}`:""}`}).</p>
    <p>Perk points: ${ppEarned()} earned (1 per level, 2 on every fifth level${S.trade?`, plus ${S.trade} traded`:""}), ${ppSpent()} spent${pl<0?`, <span class="warn">${-pl} over budget</span>`:""}.</p>
-   <p>S.P.E.C.I.A.L.: ${ATTR.map(([k])=>k+" "+attr(k)).join(" · ")} <span class="note">(${specUsed()} of ${DEF.pool} creation points, ${laterUsed()} training ranks)</span></p>
+   <p>S.P.E.C.I.A.L.: ${ATTR.map(([k])=>k+" "+attr(k)).join(" · ")} <span class="note">(${specUsed()} of ${DEF.pool} creation points, ${laterUsed()} training ranks${S.book?`, You're SPECIAL! on ${AFULL[S.book]}`:""})</span></p>
    <p>Tag skills: ${S.tags.length?S.tags.map(esc).join(", "):"none"}<br>Traits: ${traits}<br>Background: ${S.bg?esc(S.bg):"none"}<br>Highest skills: ${top.map(([n,v])=>esc(n)+" "+v).join(", ")}</p>
    <div>Perks:${perks}</div>`;
 }
@@ -556,6 +562,8 @@ document.addEventListener("change",e=>{
   else if(t.matches("[data-af]"))setAttr(t.dataset.k,t.dataset.af,+t.value);
   else if(t.matches("[data-bob]")){const a=S.spec[t.dataset.bob];a.b=t.checked;if(t.checked)a.bl=S.level;renderSpec();refreshAllSkills();stats();save()}
   else if(t.matches("[data-tl]")){const a=S.spec.I;a.tl[+t.dataset.tl]=clampLv(+t.value);a.tl.sort((x,y)=>x-y);renderSpec();stats();save()}
+  else if(t.matches("[data-book]")){S.book=t.checked?t.dataset.book:"";if(t.checked)S.bookLv=S.level;renderSpec();refreshAllSkills();stats();save()}
+  else if(t.matches("[data-bookl]")){S.bookLv=clampLv(+t.value);t.value=S.bookLv;stats();save()}
   else if(t.matches("[data-bl]")){S.spec.I.bl=clampLv(+t.value);t.value=S.spec.I.bl;stats();save()}
   else if(t.matches("[data-edu]")){S.edu=clampLv(+t.value);t.value=S.edu;stats();save()}
 });

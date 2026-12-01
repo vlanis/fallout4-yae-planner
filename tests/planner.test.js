@@ -63,6 +63,18 @@ const skill=(w,n)=>+w.document.querySelector(`[data-v="${n}"]`).value;
   ok(txt(w,'ptsLeft')==='53','Educated taken at level 3 adds 3 for level-ups 4 and 5');
   ed.value='5';ed.dispatchEvent(new w.Event('change',{bubbles:true}));
   check(w,d.querySelector('[data-id="General::Educated"]'));
+  // You're SPECIAL! book
+  const book=k=>d.querySelector(`[data-book="${k}"]`);
+  check(w,book('I'));
+  ok(skill(w,'Medicine')===7&&txt(w,'ppLeft')==='4','book on INT: Medicine 2xINT(3)+LCK(1) = 7, costs no perk point');
+  ok(txt(w,'ptsLeft')==='47'&&txt(w,'perLvl')==='13','book read at level 5 only counts from the next level-up');
+  const bl=d.querySelector('[data-bookl]');bl.value='2';bl.dispatchEvent(new w.Event('change',{bubbles:true}));
+  ok(txt(w,'ptsLeft')==='50','book read at level 2 adds 1 to level-ups 3-5');
+  check(w,book('P'));
+  ok(!book('I').checked&&book('P').checked&&skill(w,'Medicine')===5,'only one attribute can have the book');
+  const pc=d.querySelector('[data-k="P"][data-af="c"]');pc.value='10';pc.dispatchEvent(new w.Event('change',{bubbles:true}));
+  ok(d.querySelector('[data-k="P"][data-af="c"]').value==='9'&&d.querySelector('[data-at="P"] .tot').textContent==='10','book counts toward the cap of 10');
+  pc.value='3';pc.dispatchEvent(new w.Event('change',{bubbles:true}));
   // traits: limit 2
   const tr=n=>d.querySelector(`[data-tr="${n}"]`);
   check(w,tr('Extrovert'));check(w,tr('Introvert'));check(w,tr('Carnivore'));
