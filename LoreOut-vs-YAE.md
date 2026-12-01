@@ -22,7 +22,8 @@ Yes. LoreOut doesn't replace any YAE files (scripts, MCM config, `pppl.ini` and 
 4. **Weapon skills no longer scale damage.** YAE multiplies weapon damage by the weapon skill (skill/100, ×0.3 at 15 or below) for Artillery, Handguns, Longarms, Unarmed and Weaponry. LoreOut removes those 44 entries from the skills perk and rewrites the six skill descriptions (they now say the skill affects accuracy, not raw damage).
 5. **9 backgrounds removed**, leaving 41: Brotherhood Scribe, Brotherhood Squire, the four Institute divisions, Mothman Cultist, Out-Of-Time Astronaut and Stray Atom Cat.
 6. **Trait "Big Chungus" is renamed "The Fatman"** (same effect). Lone Wanderer's ability values change (and the perk becomes one rank).
-7. Some LoreOut rank chains are half-edited. Zombie Hunter rank 2 still links to YAE's rank 3, Melting Point rank 1 still says 3 ranks, and Lead Belly is split across two LoreOut plugins. The planner takes the shorter of the chain and the rank count.
+7. **Law Enforcer needs Medicine instead of Influence and Opportunity.** It becomes 2 ranks (Medicine 30 at level 1, Medicine 50 at level 5) with ±15% / ±30% instead of ±10/20/30%. The game still lists it under Influence, so this looks like a mistake in LoreOut's patch.
+8. Some LoreOut rank chains are half-edited. Zombie Hunter rank 2 still links to YAE's rank 3, Melting Point rank 1 still says 3 ranks, and Lead Belly is split across two LoreOut plugins. The planner takes the shorter of the chain and the rank count.
 
 ## What was wrong in the planner (checked against YAE itself)
 
@@ -50,7 +51,7 @@ Perk data compared with the plugin:
   - Silent Steps rank 1 is level 3.
 - **Papyrus Debugger** has 2 ranks, not 3.
 - **Many names differ slightly**, for example Frozen Blight, Cola Aficionado, Commonwealth Cowpoke, Unlicensed Ordnance, Refined Reactor, and the (-Divine-)/(-Mutation-)/(-Vampire-) prefixes. Old saved builds are mapped to the new names.
-- **Law Enforcer is in the Influence menu in game**, although it requires Medicine.
+- **Law Enforcer is an Influence perk.** It needs Influence and Opportunity 25/30/35 at levels 1/5/10. The old planner had it under Medicine with Medicine 30/35/40.
 - **Perks exclude each other and backgrounds.** Many perks can't be taken with a background that grants them, or with traits like Hydrophobic and Guardian Angel. These are now shown as requirements.
 
 Data bugs in YAE itself:
