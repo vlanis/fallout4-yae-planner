@@ -31,7 +31,12 @@ Perk names, ranks, requirements and descriptions are the in-game ones. Rank coun
 
 ## Look and layout
 
-- Pip-Boy style: CRT green on near-black in dark mode, dark green on pale green in light mode. Fonts are VT323 (titles) and Share Tech Mono (body).
+- Pip-Boy style: phosphor on near-black in dark mode, dark ink on pale paper in light mode. Fonts are VT323 (titles) and Share Tech Mono (body).
+- **Pip-Boy Color**: every page color is a `color-mix()` of one variable, `--pip` (default `#3cff5a`). This covers background, panels, text, dimmed text, lines and highlights, in both modes through `light-dark()`. Only `--warn` (over budget) and `--tag` (tagged skills) are fixed, so they stay recognisable.
+  - The rounded *Pip-Boy Color* button at the right of the Rules row opens a bubble (`#pipPop`) with Red/Green/Blue sliders and *Default green*.
+  - `applyPip()` brightens picks whose brightest channel is below 110, so text stays readable; the sliders keep the exact value.
+  - The color is a per-viewer preference, not part of `S`. It's stored in `localStorage` key `yae-pip` and in the URL.
+  - Never add a literal color; derive new tokens from `--pip`.
 - A sticky top bar shows level, skill points per level (what the next level-up pays), skill points left, perk points left, S.P.E.C.I.A.L. points left, and tags used out of available.
 - A second row of the sticky bar (`#sbar`) shows the seven current attribute totals. It appears only while the S.P.E.C.I.A.L. section is scrolled up behind the bar (`syncSbar()` on scroll and resize).
 - Sections in order: rules switch (header), S.P.E.C.I.A.L., Traits, Backgrounds, General perks (+ skill-point trade), SPECIAL perks, Skills (cards with expandable perk bubbles), Summary, Save and share.
@@ -39,7 +44,7 @@ Perk names, ranks, requirements and descriptions are the in-game ones. Rank coun
 
 ## Data model
 
-All state lives in one object `S`. It is saved to `localStorage` under the key `yae-planner-v1`, and also kept in the page URL as `#b-<code>` (`syncHash()`, 300 ms after each `save()`, via `location.replace` so it adds no history entries). On load, and on `hashchange`, a code in the URL wins over the saved build (`fromHash()`). The Save and share box copies and loads the same code; Load also accepts a full link.
+All state lives in one object `S`. It is saved to `localStorage` under the key `yae-planner-v1`, and also kept in the page URL as `#b-<code>`, followed by `-c<rrggbb>` when the Pip-Boy color isn't the default (`syncHash()`, 300 ms after each `save()`, via `location.replace` so it adds no history entries). On load, and on `hashchange`, a code in the URL wins over the saved build, and a color in the URL wins over the saved color (`fromHash()`; `colorIn()` finds the `-c` part). The Save and share box copies and loads the same code; Load also accepts a full link.
 
 **Build code** (`encode()` / `decode()`): a byte layout, base62-encoded (`0-9A-Za-z`) because the artifact host only passes a plain `#name` (letters, digits, hyphens) between the artifact link and `location.hash`. The first byte is the format version (2; version 1 had no book fields and still decodes). Then come:
 - the rule set, the level, and the name as UTF-8;

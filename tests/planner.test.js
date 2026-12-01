@@ -113,6 +113,24 @@ const skill=(w,n)=>+w.document.querySelector(`[data-v="${n}"]`).value;
   ok(txt(w2,'sum')===before.sum,'a broken code in the link is ignored');
   d.getElementById('code').value='https://claude.ai/artifact/x#'+h;click(w,d.getElementById('load'));
   ok(txt(w,'msg')==='Build loaded.','Load accepts a full link');
+  // Pip-Boy color
+  const pipVar=win=>(win.document.documentElement.getAttribute('style')||'').match(/--pip:\s*([^;]+)/)?.[1].trim();
+  ok(pipVar(w)==='#3cff5a'&&!w.location.hash.includes('-c'),'default color is the green, and the link has no color part');
+  const pop=d.getElementById('pipPop');ok(pop.hidden,'color bubble starts closed');
+  click(w,d.getElementById('pipBtn'));ok(!pop.hidden&&d.getElementById('pipBtn').getAttribute('aria-expanded')==='true','Pip-Boy Color button opens the bubble');
+  const r=d.getElementById('pipR');r.value='255';r.dispatchEvent(new w.Event('input',{bubbles:true}));
+  ok(pipVar(w)==='#ffff5a'&&txt(w,'pipRo')==='255','Red slider changes the page color');
+  await wait(400);
+  ok(/^#b-[0-9A-Za-z]+-cffff5a$/.test(w.location.hash),'link carries the color as a separate -c<rrggbb> part');
+  ok(w.localStorage.getItem('yae-pip')==='ffff5a','color is remembered in this browser');
+  const w3=await page(null,w.location.hash);
+  ok(pipVar(w3)==='#ffff5a'&&w3.document.getElementById('pipR').value==='255'&&txt(w3,'sum')===txt(w,'sum'),'opening the link restores both the build and the color');
+  const g=d.getElementById('pipG'),b=d.getElementById('pipB');
+  for(const s of[r,g,b]){s.value='0';s.dispatchEvent(new w.Event('input',{bubbles:true}))}
+  ok(pipVar(w)==='#6e6e6e','black is brightened to a readable grey');
+  d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape'}));ok(pop.hidden,'Escape closes the bubble');
+  click(w,d.getElementById('pipReset'));await wait(400);
+  ok(pipVar(w)==='#3cff5a'&&!w.location.hash.includes('-c'),'Default green resets the color and drops it from the link');
   // old build migration
   w=await page({name:'old',level:3,cfg:{},spec:{},alloc:{Handguns:5},tags:['Handguns'],perks:{'Survival::Soul Drinker':2,'General::Pre-War Presence':1,'Medicine::Law Enforcer':1},traits:['Carnivore','Four-Eyes'],extraTraits:['Four-Eyes']});
   const S=JSON.parse(w.localStorage.getItem('yae-planner-v1')||'{}');

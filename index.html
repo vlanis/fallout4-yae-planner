@@ -12,7 +12,17 @@
    PICTURE: the skill board itself, phosphor bars per skill
    COLOUR and TYPE: CRT green on near-black (light: dark green on pale phosphor paper); VT323 titles, Share Tech Mono body
    LAYOUT: sticky points readout, then traits, general perks, skill cards with expandable perks */
-:root{color-scheme:light dark;--bg:light-dark(#eef5e6,#071108);--panel:light-dark(#ffffff,#0c1d0e);--ink:light-dark(#0f3d14,#9cff9c);--dim:light-dark(#4d7552,#4f9a56);--line:light-dark(#b9d7b4,#1d4422);--hi:light-dark(#1a7a24,#3cff5a);--warn:light-dark(#b3261e,#ff6b5e);--tag:light-dark(#a86a00,#ffc94a)}
+/* Every page color is mixed from --pip, the Pip-Boy color the sliders set (default green #3cff5a).
+   Dark mode: phosphor on near-black. Light mode: dark ink on pale paper of the same hue.
+   --warn (over budget) and --tag (tagged skills) stay fixed so their meaning survives any color. */
+:root{color-scheme:light dark;--pip:#3cff5a;
+--bg:light-dark(color-mix(in srgb,var(--pip) 8%,#f2f2f2),color-mix(in srgb,var(--pip) 5%,#040404));
+--panel:light-dark(color-mix(in srgb,var(--pip) 3%,#fff),color-mix(in srgb,var(--pip) 9%,#080808));
+--ink:light-dark(color-mix(in srgb,var(--pip) 25%,#000),color-mix(in srgb,var(--pip) 55%,#fff));
+--dim:light-dark(color-mix(in srgb,var(--pip) 30%,#4a4a4a),color-mix(in srgb,var(--pip) 55%,#222));
+--line:light-dark(color-mix(in srgb,var(--pip) 20%,#d0d0d0),color-mix(in srgb,var(--pip) 22%,#0a0a0a));
+--hi:light-dark(color-mix(in srgb,var(--pip) 45%,#000),var(--pip));
+--warn:light-dark(#b3261e,#ff6b5e);--tag:light-dark(#a86a00,#ffc94a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Share Tech Mono",ui-monospace,monospace;overflow-x:clip}
@@ -106,6 +116,19 @@ button:disabled{opacity:.35;cursor:not-allowed;border-color:var(--line)}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
 @media(max-width:600px){.stat b{font-size:28px}h2{font-size:26px}}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.rules{position:relative}
+.pipbtn{margin-left:auto;border-radius:999px;display:inline-flex;align-items:center;gap:8px;padding:0 16px}
+.pipbtn[aria-expanded=true]{border-color:var(--hi)}
+.sw{width:14px;height:14px;border-radius:50%;background:var(--pip);box-shadow:0 0 6px var(--pip);border:1px solid var(--line)}
+.pop{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(320px,100%);background:var(--panel);border:1px solid var(--hi);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgb(0 0 0/.35);display:grid;gap:10px}
+.pop[hidden]{display:none}
+#rulesNote{flex:1 1 12em}
+.pop .ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pop .ph b{font-family:VT323,monospace;font-weight:400;font-size:24px;line-height:1}
+.pop label{display:grid;grid-template-columns:4.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px}
+.pop input[type=range]{width:100%;min-height:32px;accent-color:var(--hi);margin:0}
+.pop output{text-align:right;font-variant-numeric:tabular-nums}
+.pop .note{margin:0}
 .seg button{border:0;border-radius:0;min-width:0}
 .seg button[aria-pressed=true]{background:var(--hi);color:var(--bg)}
 .chip.free{border-style:dashed;cursor:default}
@@ -127,7 +150,17 @@ button:disabled{opacity:.35;cursor:not-allowed;border-color:var(--line)}
 <header class="band">
   <h1>You Are Exceptional · Build Planner</h1>
   <p class="sub">Plan skills, tag skills, traits, backgrounds and perks for the Fallout 4 mod. Your build saves in this browser, and you can copy it out as a code.</p>
-  <div class="row" style="margin-top:12px"><span class="note">Rules</span><div class="seg" role="group" aria-label="Rule set"><button data-rules="y">You Are Exceptional</button><button data-rules="l">LoreOut</button></div><span class="note" id="rulesNote"></span></div>
+  <div class="row rules" style="margin-top:12px"><span class="note">Rules</span><div class="seg" role="group" aria-label="Rule set"><button data-rules="y">You Are Exceptional</button><button data-rules="l">LoreOut</button></div><span class="note" id="rulesNote"></span>
+    <button class="pipbtn" id="pipBtn" aria-expanded="false" aria-controls="pipPop"><span class="sw" aria-hidden="true"></span>Pip-Boy Color</button>
+    <div class="pop" id="pipPop" role="dialog" aria-label="Pip-Boy color" hidden>
+      <div class="ph"><b>Pip-Boy Color</b><span class="sw" aria-hidden="true"></span></div>
+      <label for="pipR">Red<input type="range" id="pipR" data-pip="0" min="0" max="255"><output id="pipRo"></output></label>
+      <label for="pipG">Green<input type="range" id="pipG" data-pip="1" min="0" max="255"><output id="pipGo"></output></label>
+      <label for="pipB">Blue<input type="range" id="pipB" data-pip="2" min="0" max="255"><output id="pipBo"></output></label>
+      <p class="note">Very dark colors are brightened a little so text stays readable.</p>
+      <button id="pipReset">Default green</button>
+    </div>
+  </div>
 </header>
 
 <div class="bar"><div class="band">
@@ -317,11 +350,31 @@ function decode(code){
   if(ver>=2){const bi=v();o.book=bi&&ATTR[bi-1]?ATTR[bi-1][0]:"";o.bookLv=v()}
   return o;
 }
-let lastHash="",hashT=0;
-function syncHash(){clearTimeout(hashT);hashT=setTimeout(()=>{const c=encode(S);if(c===lastHash)return;lastHash=c;try{location.replace("#"+c)}catch(e){}},300)}
+// ---- Pip-Boy color: per viewer in localStorage, and in the URL as "-c<rrggbb>" after the build code ----
+const PIP_DEF=[60,255,90],PIP_KEY="yae-pip";
+let PIP=PIP_DEF.slice();
+const hex=c=>c.map(x=>x.toString(16).padStart(2,"0")).join("");
+const parseHex=h=>/^[0-9a-f]{6}$/i.test(h||"")?[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)):null;
+function applyPip(){
+  // brighten very dark picks so text stays readable; the sliders keep the exact value
+  const m=Math.max(...PIP),d=m===0?[110,110,110]:m<110?PIP.map(x=>Math.round(x*110/m)):PIP;
+  document.documentElement.style.setProperty("--pip","#"+hex(d));
+  ["R","G","B"].forEach((k,i)=>{$("pip"+k).value=PIP[i];$("pip"+k+"o").textContent=PIP[i]});
+}
+function setPip(c){PIP=c.map(x=>Math.max(0,Math.min(255,Math.round(+x)||0)));applyPip();try{localStorage.setItem(PIP_KEY,hex(PIP))}catch(e){}}
+const pipSuffix=()=>hex(PIP)===hex(PIP_DEF)?"":"-c"+hex(PIP);
+const colorIn=s=>{for(const p of String(s).split(/[-#]/)){const m=p.match(/^c([0-9a-fA-F]{6})$/);if(m)return parseHex(m[1])}return null};
+try{const p=parseHex(localStorage.getItem(PIP_KEY));if(p)PIP=p}catch(e){}
+
+// URL hash = "b-<build code>" + optional "-c<rrggbb>" (only letters, digits and hyphens pass through the artifact host)
+let lastHash="",lastCode="",hashT=0;
+function syncHash(){clearTimeout(hashT);hashT=setTimeout(()=>{const c=encode(S),h=c+pipSuffix();lastCode=c;if(h===lastHash)return;lastHash=h;try{location.replace("#"+h)}catch(e){}},300)}
 function fromHash(){let h="";try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
-  if(!h.startsWith("b-")||h===lastHash)return false;
-  try{S=clean(decode(h));lastHash=h;return true}catch(e){return false}}
+  if(!h||h===lastHash)return false;
+  lastHash=h;
+  const col=colorIn(h);if(col&&hex(col)!==hex(PIP))setPip(col);
+  const bm=h.match(/^b-[0-9A-Za-z]+/);if(!bm||bm[0]===lastCode)return false;
+  try{S=clean(decode(bm[0]));lastCode=bm[0];return true}catch(e){return false}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncHash()}
 try{const r=localStorage.getItem(KEY);if(r)S=clean(JSON.parse(r))}catch(e){}
 const fromLink=fromHash(); // a build in the link wins over the one saved in this browser
@@ -513,7 +566,12 @@ document.addEventListener("pointerout",e=>{if(e.pointerType!=="mouse")return;con
 document.addEventListener("focusin",e=>{const c=e.target.closest&&e.target.closest("[data-pid]");if(c&&e.target.matches(":focus-visible"))showTip(c)});
 document.addEventListener("pointerup",e=>{if(e.pointerType==="mouse")return;const c=e.target.closest("[data-pid]");if(c)setTimeout(()=>{const id=c.dataset.pid,n=document.querySelector(`[data-pid="${CSS.escape(id)}"]`);showTip(n)},0);else if(!e.target.closest("#tip"))hideTip()});
 addEventListener("scroll",()=>{if(tipFor&&!tip.hidden){const el=document.querySelector(`[data-pid="${CSS.escape(tipFor)}"]`);if(!el){hideTip();return}const rc=el.getBoundingClientRect();if(rc.bottom<0||rc.top>innerHeight)hideTip();else showTip(el)}},{passive:true});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideTip();if(!$("pipPop").hidden){pipOpen(false);$("pipBtn").focus()}}});
+function pipOpen(o){$("pipPop").hidden=!o;$("pipBtn").setAttribute("aria-expanded",String(o));if(o)$("pipR").focus()}
+$("pipBtn").onclick=()=>pipOpen($("pipPop").hidden);
+document.addEventListener("pointerdown",e=>{if(!$("pipPop").hidden&&!e.target.closest("#pipPop,#pipBtn"))pipOpen(false)});
+document.querySelectorAll("[data-pip]").forEach(r=>r.addEventListener("input",()=>{const c=PIP.slice();c[+r.dataset.pip]=+r.value;setPip(c);syncHash()}));
+$("pipReset").onclick=()=>{setPip(PIP_DEF);syncHash()};
 function renderRules(){
   document.querySelectorAll("[data-rules]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rules===S.rs)));
   $("rulesNote").textContent=RULES[S.rs].note+` Tag bonus +${RULES[S.rs].tag}.`;
@@ -607,7 +665,7 @@ $("copy").onclick=async()=>{
   try{await navigator.clipboard.writeText(code);msg("Build code copied.")}catch(e){$("code").select();msg("Code is in the box below. Copy it from there.")}
 };
 $("load").onclick=()=>{
-  try{S=clean(decode($("code").value));open.clear();all();save();msg("Build loaded.")}
+  try{S=clean(decode($("code").value));const col=colorIn($("code").value);if(col)setPip(col);open.clear();all();save();msg("Build loaded.")}
   catch(e){msg("That code didn't work. Paste the whole code (it starts with b-) or a link that ends with one.")}
 };
 let armed=false;
@@ -621,7 +679,7 @@ function syncSbar(){sbarRaf=0;const top=document.querySelector(".bar .band").off
 addEventListener("scroll",()=>{if(!sbarRaf)sbarRaf=requestAnimationFrame(syncSbar)},{passive:true});
 addEventListener("resize",()=>{if(!sbarRaf)sbarRaf=requestAnimationFrame(syncSbar)});
 addEventListener("hashchange",()=>{if(fromHash()){open.clear();all();save();msg("Build loaded from the link.")}});
-all();syncSbar();save();if(fromLink)msg("Build loaded from the link.");
+applyPip();all();syncSbar();save();if(fromLink)msg("Build loaded from the link.");
 }
 </script>
 </body>

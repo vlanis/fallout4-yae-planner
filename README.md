@@ -50,6 +50,10 @@ Skill points from a level-up use the Intelligence and Educated you had at that m
 
 New picks use your current level. Change the number to match your plan. Something taken while at level N counts from the level-up to N+1.
 
+### Pip-Boy Color
+
+Like the in-game Pip-Boy, the page can be recolored. Click the round *Pip-Boy Color* button at the right of the Rules row and move the Red, Green and Blue sliders. Every color on the page follows: background, panels, titles, attribute letters and dimmed text. The exceptions are red for over budget and amber for tagged skills. *Default green* restores the original color. Very dark choices are brightened a little so text stays readable.
+
 ### Optional: trading skill points
 
 YAE's menu lets you trade 25 skill points for 1 perk point. Use the counter under General perks to plan trades.
@@ -57,7 +61,7 @@ YAE's menu lets you trade 25 skill points for 1 perk point. Use the counter unde
 ## Saving and sharing
 
 - **Saved automatically.** Your build is stored in this browser and comes back when you reopen the page.
-- **The link is the build.** The page address ends with `#b-…`, a short code for the whole build (about 50 characters for a typical build). Copy the page address and anyone who opens it gets the same build.
+- **The link is the build.** The page address ends with `#b-…`, a short code for the whole build (about 50 characters for a typical build). Copy the page address and anyone who opens it gets the same build. If you changed the Pip-Boy color, the address also ends with `-c` and the color's hex code (for example `-cffb642`), so they see your color too.
 - **Save and share box.** *Copy build code* copies the code on its own. *Load code below* accepts a code or a full link. *Reset build* (tap twice) starts over.
 
 ## Limits
