@@ -74,7 +74,7 @@ summary{cursor:pointer;color:var(--dim);font-size:14px;padding:8px 0;min-height:
 .chip:has(input:checked){background:var(--hi);color:var(--bg);border-color:var(--hi)}
 .chip:has(input:focus-visible){outline:2px solid var(--hi);outline-offset:2px}
 .chip.hide{display:none}
-#tip{position:fixed;z-index:30;width:min(360px,calc(100vw - 16px));max-height:min(70vh,520px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--hi);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.4;box-shadow:0 8px 28px rgb(0 0 0/.35);pointer-events:none}
+#tip{overscroll-behavior:contain;position:fixed;z-index:30;width:min(360px,calc(100vw - 16px));max-height:min(70vh,520px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--hi);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.4;box-shadow:0 8px 28px rgb(0 0 0/.35)}
 #tip .tt{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:6px}
 #tip .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;line-height:1}
 #tip .tt span{color:var(--dim)}
@@ -537,7 +537,9 @@ function reqOk(t){
   return n.split(" or ").some(p=>effRank(p)>=v);
 }
 const reqHtml=r=>`<div class="rq">${r.map(t=>{const ok=reqOk(t);return `<span class="${ok===null?"na":ok?"ok":"no"}">${esc(t.replace(/^Lv /,"Level "))}</span>`}).join("")}</div>`;
-const tip=$("tip");let tipFor=null;
+const tip=$("tip");let tipFor=null,tipT=0;
+// Leaving a name or the bubble closes it after a short delay, so the pointer can cross the gap into the bubble and scroll it.
+const tipKeep=()=>{clearTimeout(tipT);tipT=0},tipLater=()=>{tipKeep();tipT=setTimeout(hideTip,250)};
 function showTip(el){
   const id=el&&el.dataset.pid;if(!id){hideTip();return}
   const[kind,name]=[id.slice(0,id.indexOf("::")),id.slice(id.indexOf("::")+2)];
@@ -563,10 +565,11 @@ function placeTip(el,id){
   let top=rc.bottom+8;if(top+h>vh-8&&rc.top-h-8>8)top=rc.top-h-8;
   tip.style.top=Math.max(8,top)+"px";tip.style.left=Math.max(8,Math.min(rc.left,vw-w-8))+"px";
 }
-function hideTip(){tip.hidden=true;tipFor=null}
+function hideTip(){tipKeep();tip.hidden=true;tipFor=null}
 function refreshTip(){if(!tipFor)return;const el=document.querySelector(`[data-pid="${CSS.escape(tipFor)}"]`);el?showTip(el):hideTip()}
-document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const c=e.target.closest("[data-pid]");if(c)showTip(c)});
-document.addEventListener("pointerout",e=>{if(e.pointerType!=="mouse")return;const c=e.target.closest("[data-pid]");if(c&&!c.contains(e.relatedTarget))hideTip()});
+document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;if(e.target.closest("#tip")){tipKeep();return}const c=e.target.closest("[data-pid]");if(c){tipKeep();showTip(c)}});
+document.addEventListener("pointerout",e=>{if(e.pointerType!=="mouse"||tip.hidden)return;const to=e.relatedTarget,from=e.target.closest("#tip")||e.target.closest("[data-pid]");
+  if(from&&!from.contains(to)&&!(to&&to.closest&&to.closest("#tip")))tipLater()});
 document.addEventListener("focusin",e=>{const c=e.target.closest&&e.target.closest("[data-pid]");if(c&&e.target.matches(":focus-visible"))showTip(c)});
 document.addEventListener("pointerup",e=>{if(e.pointerType==="mouse")return;const c=e.target.closest("[data-pid]");if(c)setTimeout(()=>{const id=c.dataset.pid,n=document.querySelector(`[data-pid="${CSS.escape(id)}"]`);showTip(n)},0);else if(!e.target.closest("#tip"))hideTip()});
 addEventListener("scroll",()=>{if(tipFor&&!tip.hidden){const el=document.querySelector(`[data-pid="${CSS.escape(tipFor)}"]`);if(!el){hideTip();return}const rc=el.getBoundingClientRect();if(rc.bottom<0||rc.top>innerHeight)hideTip();else showTip(el)}},{passive:true});

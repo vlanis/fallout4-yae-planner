@@ -97,6 +97,14 @@ const skill=(w,n)=>+w.document.querySelector(`[data-v="${n}"]`).value;
   const ev=new w.Event('pointerover',{bubbles:true});ev.pointerType='mouse';chipEl.dispatchEvent(ev);
   ok(!d.getElementById('tip').hidden&&d.getElementById('tip').textContent.includes('Artillery 10'),'Fluid Proficiency bubble shows YAE requirement Artillery 10');
   ok(d.querySelector('[data-pid="Artillery::Fluid Proficiency"] .dots').children.length===3,'Fluid Proficiency has 3 ranks in YAE');
+  // leaving the name gives time to move into the bubble and scroll it
+  const tipEl=d.getElementById('tip');
+  const ptr=(type,el,to)=>{const e=new w.MouseEvent(type,{bubbles:true,relatedTarget:to||null});e.pointerType='mouse';el.dispatchEvent(e)};
+  ptr('pointerout',chipEl,d.body);ok(!tipEl.hidden,'bubble stays open right after the pointer leaves the name');
+  await wait(320);ok(tipEl.hidden,'bubble closes shortly after the pointer leaves the name');
+  ptr('pointerover',chipEl);ptr('pointerout',chipEl,tipEl);ptr('pointerover',tipEl);
+  await wait(320);ok(!tipEl.hidden,'bubble stays open while the pointer is inside it');
+  ptr('pointerout',tipEl,d.body);await wait(320);ok(tipEl.hidden,'bubble closes after the pointer leaves it');
   // switch to LoreOut rules
   click(w,d.querySelector('[data-rules="l"]'));
   ok(d.querySelectorAll('#bgs .chip').length===41,'41 backgrounds in LoreOut rules');
