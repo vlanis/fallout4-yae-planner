@@ -84,6 +84,19 @@ const BGS=BG.map(b=>{const key=b.edid.replace('yaeBackground_','');
   const pr=prog[key];const pp=pr&&propPerk(pr.perk);
   if(pr&&!ps.includes(pp))warn.push('prog perk not in stage '+key);
   const o={n:b.name,q:quote,g:gear,m:b.mods,p:ps.map(p=>[p,p===pp?pr.n:1])};if(!loBg.has(b.edid))o.x=1;return o});
+// Skill Packages: InitScript.AddBackgrounds adds these five to the Backgrounds menu after the form list,
+// so they're in both rule sets. Each costs the background pick; stages 901-905 give +10 to a skill group.
+{const init=fs.readFileSync(YDIR+'InitScript.psc','utf8');
+  const af=init.slice(init.indexOf('Function AddBackgrounds'));const props=[...af.slice(0,af.indexOf('EndFunction')).matchAll(/BackgroundsFormList\.AddForm\((\w+)\)/g)].map(m=>m[1]).filter(p=>p!=="BackgroundToAdd");
+  const qf=fs.readFileSync(YDIR+'Fragments/Quests/QF_yaeBackgroundsQuest.psc','utf8');const pst={};let cur=null;
+  for(const l of qf.split(/\r?\n/)){let m;if(m=l.match(/^Function Fragment_Stage_(\d+)_/)){cur=+m[1];continue}
+    if(cur>900&&cur<999&&(m=l.match(/^\s*LUMQ\.Skill(Bonus|Penalty)\(LUMQ\.(\w+),\s*[\d.]+,\s*LUMQ\.\w+,\s*([\d.]+)\)/)))(pst[cur]=pst[cur]||{})[m[2]]=(m[1]==='Bonus'?1:-1)*+m[3]}
+  const key=m=>Object.keys(m).sort().join();
+  for(const p of props){const r=D.byEdid['yaeBackgroundx_'+p];if(!r){warn.push('skill package missing '+p);continue}
+    const desc=ws(str(r,'DESC')),i=desc.indexOf('You start the game');
+    const listed=desc.slice(i).replace(/.*skills: /,'').replace(/\.$/,'').split(/, | and /);
+    const st=Object.values(pst).find(m=>key(m)===listed.slice().sort().join());if(!st){warn.push('skill package stage unmatched '+p);continue}
+    BGS.push({n:str(r,'FULL'),q:desc.slice(0,i).trim(),g:desc.slice(i),m:st,p:[],k:1})}}
 // attribute descriptions from the Training perks
 const ATD={};for(const o of P){const m=o.fin[0].name.match(/^(\w+) Training$/);if(m)ATD[m[1][0]]=ws(o.fin[0].desc)}
 // Perk names used by planner builds saved before the data came from the plugin -> current names

@@ -85,6 +85,13 @@ const skill=(w,n)=>+w.document.querySelector(`[data-v="${n}"]`).value;
   ok(skill(w,'Pickpocket')===13,'Lowlife Legerdemain +10 Pickpocket');
   ok(!!d.querySelector('.chip.free[data-pid="Pickpocket::Yoink!"]'),'Yoink! granted free by background');
   ok(d.getElementById('bgInfo').textContent.includes('Finder'),'background detail card shows quote');
+  // skill packages share the background pick
+  ok(d.querySelectorAll('#bgPk .chip').length===5,'5 skill packages in YAE rules');
+  const sci=skill(w,'Science'),pk=d.querySelector('[data-bg="Walking Library"]');check(w,pk);
+  ok(skill(w,'Science')===sci+10&&skill(w,'Pickpocket')===3,'Walking Library replaces the background: Science +10, Pickpocket back to 3');
+  ok(!d.querySelector('[data-bg="Lowlife Legerdemain"]').checked&&txt(w,'bgCount')==='1/1'&&!d.querySelector('.chip.free[data-pid="Pickpocket::Yoink!"]'),'one pick, background perks gone');
+  ok(!d.getElementById('bgInfo').textContent.includes('Bonus perks'),'skill package card has no bonus perks line');
+  check(w,d.querySelector('[data-bg="Lowlife Legerdemain"]'));
   // perk bubble
   const chipEl=d.querySelector('[data-pid="Artillery::Fluid Proficiency"]');
   const ev=new w.Event('pointerover',{bubbles:true});ev.pointerType='mouse';chipEl.dispatchEvent(ev);
@@ -93,6 +100,7 @@ const skill=(w,n)=>+w.document.querySelector(`[data-v="${n}"]`).value;
   // switch to LoreOut rules
   click(w,d.querySelector('[data-rules="l"]'));
   ok(d.querySelectorAll('#bgs .chip').length===41,'41 backgrounds in LoreOut rules');
+  ok(d.querySelectorAll('#bgPk .chip').length===5,'5 skill packages in LoreOut rules');
   ok(skill(w,'Artillery')===26,'tag adds 15 under LoreOut');
   ok(d.querySelector('[data-pid="Artillery::Fluid Proficiency"] .dots').children.length===2,'Fluid Proficiency has 2 ranks in LoreOut');
   // build code in the URL

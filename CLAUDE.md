@@ -87,7 +87,7 @@ S = {
 - `sections`: `[[section, [perk names in menu order]]]`; the first is `General`
 - `perks`: name → `{y: ranks, l?: ranks}`; a rank is `[requirement tokens, description]`
 - `traits`: `[{n, d, r (requirements), ln?, ld? (LoreOut name/description)}]`
-- `bgs`: `[{n, q (quote), g (gear text), m {skill: +/-n}, p [[perk, perkline ranks]], x? (removed by LoreOut)}]`
+- `bgs`: `[{n, q (quote), g (gear text), m {skill: +/-n}, p [[perk, perkline ranks]], x? (removed by LoreOut), k? (Skill Package)}]`. The five Skill Packages come last, so adding them kept old link indexes valid.
 - `alias`: old planner perk names → current names
 
 Requirement tokens: `Lv N`, `<Skill> N`, `<Attribute> N`, `<Attribute> at most N`, `<Perk> N`, `<PerkA> or <PerkB> N`, `Not <Perk>`, `Not Trait: X`, `Not Background: X`, `Male`, `Female`. They are checked by `reqOk()`.
@@ -108,7 +108,7 @@ Requirement tokens: `Lv N`, `<Skill> N`, `<Attribute> N`, `<Attribute> at most N
 | Bobblehead | raises base attribute by 1 (so it counts toward the Training cap and toward skills) and can reach 11 | YAE's `QF_PerksQuest` |
 | You're SPECIAL! book | vanilla book, one per game: opens the S.P.E.C.I.A.L. menu for one point, raising one base attribute by 1 but not past 10. It counts toward the Training cap and, from the next level-up, toward Intelligence skill points. YAE recalculates skills when the level-up menu closes. The planner assumes the book is read before any bobblehead for that attribute (a bobblehead first could leave the attribute already at 10). | vanilla behaviour (book text is in localized strings, not readable from the plugin); `LevelUpMenuScript` |
 | Traits | pick 2, +1 with NeverEnding Backstory | `yaeTraitsNumber` |
-| Backgrounds | pick 1; skill changes; bonus perks are free (perklines rank up at levels 1/10/20, 2-rank at 1/10, Pre-war Presence at 1/5/10/15/20) | `QF_yaeBackgroundsQuest`, `SkillPointsTriggerScript` |
+| Backgrounds | pick 1; skill changes; bonus perks are free (perklines rank up at levels 1/10/20, 2-rank at 1/10, Pre-war Presence at 1/5/10/15/20). Plus 5 Skill Packages (+10 to one skill group, no perks or gear) that `InitScript.AddBackgrounds` adds to the same menu in both rule sets; they take the same pick | `QF_yaeBackgroundsQuest` (stages 901-905 for packages), `SkillPointsTriggerScript`, `InitScript` |
 | Skill cap | 100 | `PRKF/yaePerkMenu.ini` |
 | S.P.E.C.I.A.L. at creation | 21 points, each attribute 1-10 | vanilla rule, assumed |
 

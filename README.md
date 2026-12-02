@@ -23,7 +23,7 @@ Work from top to bottom; the page is laid out in the order you make choices in g
 1. **Rules.** At the top, pick *You Are Exceptional* or *LoreOut*.
 2. **S.P.E.C.I.A.L.** Spend the 21 creation points with − and +. Tick *Bobblehead* when you plan to collect that attribute's bobblehead. Tick *You're SPECIAL!* on the one attribute you'll raise with that book: it adds 1, up to 10.
 3. **Traits.** Pick 2 (3 once you take NeverEnding Backstory). Picked traits show their full text below the list. Traits that change skills, such as Extrovert or Vertically Challenged, apply to the skill cards right away.
-4. **Backgrounds.** Pick 1. A card below shows its quote, skill changes, bonus perks and starting gear. Its bonus perks are free and appear as dashed "background" chips; perklines gain ranks at levels 1, 10 and 20.
+4. **Backgrounds.** Pick 1. A card below shows its quote, skill changes, bonus perks and starting gear. Its bonus perks are free and appear as dashed "background" chips; perklines gain ranks at levels 1, 10 and 20. Below the list are the five Skill Packages (Military Training, Overprepared Outdoorsman, Social Butterfly, Unlawful Investigator, Walking Library): each gives +10 to one group of skills, with no perks or gear, and uses the same pick.
 5. **General perks** and **SPECIAL perks** (the Training perks). Each Training rank costs a perk point and raises its attribute by 1. You can take one only while the attribute, counting the bobblehead, is below 10.
 6. **Skills.**
    - **Tag** marks a tag skill (3 slots, 4 with Multitalented).

@@ -39,7 +39,7 @@ Yes. LoreOut doesn't replace any YAE files (scripts, MCM config, `pppl.ini` and 
 | Multitalented 4th tag | open question | gets the normal tag bonus | perk text follows the global |
 | "Below 50" damage penalty note | shown | not in the mod. YAE's threshold is 15, and LoreOut has no penalty | `yaePlayerSkillsPerk` |
 | Traits | 3 | 24, pick 2 (+1 with NeverEnding Backstory) | `yaeTraitsDefault`, `yaeTraitsNumber` |
-| Backgrounds | none | 50 (41 in LoreOut), pick 1, with skill changes and free perks | `yaeBackgroundsDefault`, `QF_yaeBackgroundsQuest`, `SkillPointsTriggerScript` |
+| Backgrounds | none | 50 (41 in LoreOut) plus 5 Skill Packages in both, pick 1, with skill changes and free perks | `yaeBackgroundsDefault`, `QF_yaeBackgroundsQuest`, `SkillPointsTriggerScript` |
 
 Perk data compared with the plugin:
 - **7 perks were missing:** Caravanner's Entourage (Barter), Fumbled Prosperity (Lockpicking), Pathological Parent (Medicine), Miss Fortune and Impatient Bodyguard (Opportunity), Unexpected Hospitality (Persuasion), Sticky Fingers (Pickpocket).
