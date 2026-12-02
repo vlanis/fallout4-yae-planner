@@ -10,7 +10,7 @@ Yes. LoreOut doesn't replace any YAE files (scripts, MCM config, `pppl.ini` and 
 |---|---|
 | **LoreOutPerks.esp** (LoreOut Patches) | 159 perk records, 6 skill records, the tag-skill bonus global, the backgrounds list, 3 trait/perk ability spells, 120 recipes |
 | YAE - Damage Nerf Patch.esp (optional YAE file that LoreOut enables) | 92 perk records, the skills perk, 14 weapon-type spells |
-| LoreOutWeaponChanges / ItemChanges / ArmorChanges / NPCs.esp | recipes, a food effect, 2 armors, eyewear and companion lists |
+| LoreOutWeaponChanges / ItemChanges / ArmorChanges / NPCs.esp | recipes, a food effect, the Blood Pack and Glowing Blood Pack effects, 2 armors, eyewear and companion lists |
 | M8r Complex Sorter (+ part 2) | item names and recipe categories only (sorting) |
 | YAE_Munitions_Patch, YAE + PBT Compatibility Patch | compatibility patches (they load before the LoreOut patches) |
 
@@ -24,6 +24,7 @@ Yes. LoreOut doesn't replace any YAE files (scripts, MCM config, `pppl.ini` and 
 6. **Trait "Big Chungus" is renamed "The Fatman"** (same effect). Lone Wanderer's ability values change (and the perk becomes one rank).
 7. **Law Enforcer needs Medicine instead of Influence and Opportunity.** It becomes 2 ranks (Medicine 30 at level 1, Medicine 50 at level 5) with ±15% / ±30% instead of ±10/20/30%. The game still lists it under Influence, so this looks like a mistake in LoreOut's patch.
 8. Some LoreOut rank chains are half-edited. Zombie Hunter rank 2 still links to YAE's rank 3, Melting Point rank 1 still says 3 ranks, and Lead Belly is split across two LoreOut plugins. The planner takes the shorter of the chain and the rank count.
+9. **Blood Pack and Glowing Blood Pack lose YAE's blood effect.** YAE gives all three blood items (Blood Pack, Glowing Blood Pack, Irradiated Blood) its `yaeEffect_RestoreHealthBlood`. On Survival difficulty, that effect quenches thirst for a (-Vampire-) Blood Drinker (1/2/3 stages by rank) and gives everyone else a disease effect. `LoreOutItemChanges.esp` restores the vanilla healing effects on the Blood Pack and the Glowing Blood Pack, and M8r Complex Sorter carries that version forward. So in LoreOut, Irradiated Blood is the only item that quenches vampire thirst. YAE's Chemistry Station recipe for it needs Pharmacist I (given automatically at Medicine 25): 3 Radstag Meat or 2 Yao Guai Meat, plus 1 Empty Blood Bag.
 
 ## What was wrong in the planner (checked against YAE itself)
 
