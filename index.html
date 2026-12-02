@@ -459,8 +459,8 @@ function renderSpec(){
     return `<div class="card at" data-at="${k}">
       <div class="L" aria-hidden="true">${k}</div><div class="nm"><span class="skn" data-pid="ATTR::${k}" tabindex="0">${n}</span></div><div class="tot" aria-label="${n} total">${t}</div>
       <div class="ln">Creation <span class="ctl"><button data-k="${k}" data-ad="c" data-s="-1" aria-label="${n} creation minus">−</button><input type="number" data-k="${k}" data-af="c" value="${a.c}" aria-label="${n} at creation"><button data-k="${k}" data-ad="c" data-s="1" aria-label="${n} creation plus">+</button></span></div>
-      <div class="ln">${a.l?`+${a.l} from ${n} Training`:"No training ranks"}${bookOn(k)?", +1 from the book":""}
-        <label class="bob"><input type="checkbox" data-bob="${k}" ${a.b?"checked":""}>Bobblehead</label>
+      <div class="ln">${a.l?`+${a.l} from ${n} Training`:"No training ranks"}${bookOn(k)?", +1 from the book":""}</div>
+      <div class="ln"><label class="bob"><input type="checkbox" data-bob="${k}" ${a.b?"checked":""}>Bobblehead</label>
         <label class="bob" title="The You're SPECIAL! book raises one attribute by 1, up to 10"><input type="checkbox" data-book="${k}" ${bookOn(k)?"checked":""} ${!bookOn(k)&&a.c+a.l>=cap?"disabled":""}>You're SPECIAL!</label></div>
       ${k==="I"&&(a.l||a.b||bookOn(k))?`<div class="ln lv">${a.l?`Training taken at level ${a.tl.map((x,i)=>`<input type="number" min="1" max="300" data-tl="${i}" value="${x}" aria-label="Intelligence Training rank ${i+1} taken at level">`).join("")}`:""}${a.b?` Bobblehead found at level <input type="number" min="1" max="300" data-bl value="${a.bl}" aria-label="Intelligence bobblehead found at level">`:""}${bookOn(k)?` Book read at level <input type="number" min="1" max="300" data-bookl value="${S.bookLv}" aria-label="You're SPECIAL! read at level">`:""}</div>`:""}
       <div class="pips">${Array.from({length:Math.max(11,cap+1)},(_,i)=>`<i class="${i<a.c+a.l+bookOn(k)?"on":i<t?"ex":""}"></i>`).join("")}</div></div>`}).join("");
