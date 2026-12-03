@@ -60,7 +60,8 @@ YAE's menu lets you trade 25 skill points for 1 perk point. Use the counter unde
 
 ## Saving and sharing
 
-- **Saved automatically.** Your build is stored in this browser and comes back when you reopen the page.
+- **Saved automatically.** Your build is stored in this browser. Opening the planner's plain address (without a `#b-…` code) starts a blank build; a *Resume last build* button at the top brings back the one you were working on. It stays until you change the blank build.
+- **Reset can be undone.** After *Reset build*, the same *Resume last build* button brings the cleared build back.
 - **The link is the build.** The page address ends with `#b-…`, a short code for the whole build (about 50 characters for a typical build). Copy the page address and anyone who opens it gets the same build. If you changed the Pip-Boy color, the address also ends with `-c` and the color's hex code (for example `-cffb642`), so they see your color too.
 - **Save and share box.** *Copy build code* copies the code on its own. *Load code below* accepts a code or a full link. *Reset build* (tap twice) starts over.
 

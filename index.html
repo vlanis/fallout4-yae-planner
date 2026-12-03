@@ -93,6 +93,7 @@ summary{cursor:pointer;color:var(--dim);font-size:14px;padding:8px 0;min-height:
 .chip .x{border:0;min-height:0;min-width:0;padding:0 2px;color:inherit}
 .note{font-size:13px;color:var(--dim)}
 .sum ul{margin:6px 0 0;padding-left:18px}
+.resume{border-style:dashed}
 .msg{min-height:20px;font-size:14px;color:var(--hi)}
 .spec{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
 .at{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:4px 10px;align-items:center}
@@ -176,7 +177,7 @@ button:disabled{opacity:.35;cursor:not-allowed;border-color:var(--line)}
 <div class="band sbar" id="sbar" role="group" aria-label="Current S.P.E.C.I.A.L." hidden></div></div>
 
 <main class="band">
-  <div class="row"><input id="name" type="text" placeholder="Build name, for example Stealth sniper" aria-label="Build name" style="flex:1 1 260px"><input id="q" type="search" placeholder="Search perks, traits, backgrounds…" aria-label="Search" style="flex:1 1 220px"></div>
+  <div class="row"><button id="resume" class="resume" hidden></button><input id="name" type="text" placeholder="Build name, for example Stealth sniper" aria-label="Build name" style="flex:1 1 260px"><input id="q" type="search" placeholder="Search perks, traits, backgrounds…" aria-label="Search" style="flex:1 1 220px"></div>
 
   <h2>S.P.E.C.I.A.L.</h2>
   <p class="note" style="margin-top:0">Every attribute starts at 1, with <span id="poolN">21</span> points to spend. Each skill starts at 2 × its attribute + Luck (Gambling and Opportunity use Luck only). Training ranks, bobbleheads and the one You're SPECIAL! book raise the base attribute, so they raise skills and skill points too. The book can raise any one attribute up to 10. A bobblehead can take an attribute to 11.</p>
@@ -379,8 +380,15 @@ function fromHash(){let h="";try{h=decodeURIComponent(location.hash.slice(1))}ca
   const bm=h.match(/^b-[0-9A-Za-z]+/);if(!bm||bm[0]===lastCode)return false;
   try{S=clean(decode(bm[0]));lastCode=bm[0];return true}catch(e){return false}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncHash()}
-try{const r=localStorage.getItem(KEY);if(r)S=clean(JSON.parse(r))}catch(e){}
+// A link with a build code opens that build. A bare link opens a blank build: the last saved build is kept under PREV_KEY
+// and offered by the "Resume last build" button while the page is still empty. Reset build keeps the build it clears there too.
+const PREV_KEY="yae-planner-prev";
+const isEmpty=s=>encode(s)===encode({...blank(),rs:s.rs});
+let prev=null;try{const p=localStorage.getItem(PREV_KEY);if(p)prev=clean(JSON.parse(p))}catch(e){}
+function keepPrev(s){if(isEmpty(s))return;prev=clean(JSON.parse(JSON.stringify(s)));try{localStorage.setItem(PREV_KEY,JSON.stringify(prev))}catch(e){}}
 const fromLink=fromHash(); // a build in the link wins over the one saved in this browser
+if(!fromLink){try{const r=localStorage.getItem(KEY);if(r){const last=clean(JSON.parse(r));keepPrev(last);S.rs=last.rs}}catch(e){}}
+function syncResume(){const b=$("resume"),show=!!prev&&isEmpty(S);b.hidden=!show;if(show)b.textContent=`Resume last build: ${prev.name||"Unnamed build"}, level ${prev.level}`}
 
 const bookOn=k=>S.book===k?1:0;
 const attr=k=>S.spec[k].c+S.spec[k].l+bookOn(k)+(S.spec[k].b?1:0);
@@ -486,7 +494,7 @@ function setAttr(k,f,v){
     while(a.tl.length<a.l)a.tl.push(S.level);a.tl.length=a.l;a.tl.sort((x,y)=>x-y)}
   renderSpec();refreshAllSkills();stats();save();
 }
-function stats(){
+function stats(){syncResume();
   if(typeof refreshTip==="function")setTimeout(refreshTip,0);
   $("lvlOut").textContent=S.level;$("lvl").value=S.level;$("perLvl").textContent=perLevel();
   const sl=pool()-specUsed();$("spLeft").textContent=sl;$("spBox").classList.toggle("over",sl<0);
@@ -679,13 +687,14 @@ $("load").onclick=()=>{
 let armed=false;
 $("reset").onclick=()=>{
   if(!armed){armed=true;$("reset").textContent="Tap again to reset";setTimeout(()=>{armed=false;$("reset").textContent="Reset build"},3000);return}
-  armed=false;$("reset").textContent="Reset build";const rs=S.rs;S=blank();S.rs=rs;open.clear();all();save();msg("Build reset.")
+  armed=false;$("reset").textContent="Reset build";keepPrev(S);const rs=S.rs;S=blank();S.rs=rs;open.clear();all();save();msg(prev?"Build reset. Resume last build at the top brings it back.":"Build reset.")
 };
 // Show the S.P.E.C.I.A.L. strip only once the S.P.E.C.I.A.L. section has scrolled up behind the sticky bar.
 let sbarRaf=0;
 function syncSbar(){sbarRaf=0;const top=document.querySelector(".bar .band").offsetHeight,r=$("spec").getBoundingClientRect(),show=r.bottom<top;if($("sbar").hidden===show)$("sbar").hidden=!show}
 addEventListener("scroll",()=>{if(!sbarRaf)sbarRaf=requestAnimationFrame(syncSbar)},{passive:true});
 addEventListener("resize",()=>{if(!sbarRaf)sbarRaf=requestAnimationFrame(syncSbar)});
+$("resume").addEventListener("click",()=>{if(!prev)return;S=clean(JSON.parse(JSON.stringify(prev)));open.clear();all();save();msg("Resumed your last build.")});
 addEventListener("hashchange",()=>{if(fromHash()){open.clear();all();save();msg("Build loaded from the link.")}});
 applyPip();all();syncSbar();save();if(fromLink)msg("Build loaded from the link.");
 }

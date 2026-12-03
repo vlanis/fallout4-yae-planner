@@ -149,9 +149,18 @@ const skill=(w,n)=>+w.document.querySelector(`[data-v="${n}"]`).value;
   d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape'}));ok(pop.hidden,'Escape closes the bubble');
   click(w,d.getElementById('pipReset'));await wait(400);
   ok(pipVar(w)==='#3cff5a'&&!w.location.hash.includes('-c'),'Default green resets the color and drops it from the link');
+  // reset can be undone with Resume
+  const code=w.location.hash.match(/^#b-[0-9A-Za-z]+/)[0];
+  click(w,d.getElementById('reset'));click(w,d.getElementById('reset'));
+  ok(!d.getElementById('resume').hidden,'after Reset build the Resume button appears');
+  click(w,d.getElementById('resume'));await wait(400);
+  ok(d.getElementById('resume').hidden&&w.location.hash.startsWith(code),'Resume brings the reset build back');
   // old build migration
   w=await page({name:'old',level:3,cfg:{},spec:{},alloc:{Handguns:5},tags:['Handguns'],perks:{'Survival::Soul Drinker':2,'General::Pre-War Presence':1,'Medicine::Law Enforcer':1},traits:['Carnivore','Four-Eyes'],extraTraits:['Four-Eyes']});
-  const S=JSON.parse(w.localStorage.getItem('yae-planner-v1')||'{}');
+  const rb=w.document.getElementById('resume');
+  ok(!rb.hidden&&rb.textContent.includes('old, level 3')&&w.document.getElementById('name').value==='','bare link opens a blank build and offers the saved one');
+  click(w,rb);
+  ok(rb.hidden&&w.document.getElementById('name').value==='old','Resume last build restores it');
   ok(w.document.querySelector('[data-pid="Survival::(-Vampire-) Blood Drinker"].on'),'old Soul Drinker id migrates');
   ok(w.document.querySelector('[data-tr="Four-Eyes"]').checked,'typed trait Four-Eyes migrates');
   ok(w.document.querySelector('[data-pid="Influence::Law Enforcer"] input')?.checked||w.document.querySelector('[data-pid="Influence::Law Enforcer"].on'),'Law Enforcer moves to Influence');
