@@ -7,12 +7,12 @@ It is a single web page (`index.html`) with no install and no server. Download i
 ## What it does
 
 - **Uses the mod's own data.** Perk names, rank counts, requirements and descriptions are read from `You Are Exceptional.esp`, and the rules come from its scripts and MCM defaults. Nothing is guessed from forum posts.
-- **Two rule sets.** *You Are Exceptional* (default) is the mod on its own. *LoreOut* applies the changes made by the LoreOut modpack: a +15 tag bonus instead of +20, 118 perks with fewer ranks or different requirements, no skill-based weapon damage, and 41 backgrounds instead of 50. [LoreOut-vs-YAE.md](LoreOut-vs-YAE.md) lists every difference.
+- **Two rule sets.** *You Are Exceptional* (default) is the mod on its own. *LoreOut* applies the changes made by the LoreOut modpack: a +15 tag bonus instead of +20, 28 S.P.E.C.I.A.L. points at creation instead of 21, 118 perks with fewer ranks or different requirements, no skill-based weapon damage, and 41 backgrounds instead of 50. [LoreOut-vs-YAE.md](LoreOut-vs-YAE.md) lists every difference.
 - **Calculates skills the way the mod does.** Each skill starts at 2 × its governing attribute + Luck (Gambling and Opportunity use Luck only). On top of that come your tag bonus, trait and background changes, and the points you spend. Skills are capped at 100.
 - **Tracks every budget.**
   - Skill points: 10 + Intelligence per level, +3 with Educated, +10 per Equivalent Exchange rank. Each level-up is counted with the Intelligence and perks you had at that moment, exactly as in game.
   - Perk points: 1 per level, 2 on every fifth level.
-  - S.P.E.C.I.A.L. points: 21 at creation.
+  - S.P.E.C.I.A.L. points at creation: 21 (28 with the LoreOut rules).
   - Tag slots, trait picks and the background pick.
 - **Shows requirements.** Hover over (or tap) any perk, trait, background, skill or attribute name for its in-game description. Perk requirements turn green when met and red when not.
 
@@ -21,7 +21,7 @@ It is a single web page (`index.html`) with no install and no server. Download i
 Work from top to bottom; the page is laid out in the order you make choices in game.
 
 1. **Rules.** At the top, pick *You Are Exceptional* or *LoreOut*.
-2. **S.P.E.C.I.A.L.** Spend the 21 creation points with − and +. Tick *Bobblehead* when you plan to collect that attribute's bobblehead. Tick *You're SPECIAL!* on the one attribute you'll raise with that book: it adds 1, up to 10.
+2. **S.P.E.C.I.A.L.** Spend the creation points (21, or 28 with the LoreOut rules) with − and +. Tick *Bobblehead* when you plan to collect that attribute's bobblehead. Tick *You're SPECIAL!* on the one attribute you'll raise with that book: it adds 1, up to 10.
 3. **Traits.** Pick 2 (3 once you take NeverEnding Backstory). Picked traits show their full text below the list. Traits that change skills, such as Extrovert or Vertically Challenged, apply to the skill cards right away.
 4. **Backgrounds.** Pick 1. A card below shows its quote, skill changes, bonus perks and starting gear. Its bonus perks are free and appear as dashed "background" chips; perklines gain ranks at levels 1, 10 and 20. Below the list are the five Skill Packages (Military Training, Overprepared Outdoorsman, Social Butterfly, Unlawful Investigator, Walking Library): each gives +10 to one group of skills, with no perks or gear, and uses the same pick.
 5. **General perks** and **SPECIAL perks** (the Training perks). Each Training rank costs a perk point and raises its attribute by 1. You can take one only while the attribute, counting the bobblehead, is below 10.

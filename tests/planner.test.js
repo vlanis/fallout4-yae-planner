@@ -106,7 +106,9 @@ const skill=(w,n)=>+w.document.querySelector(`[data-v="${n}"]`).value;
   await wait(320);ok(!tipEl.hidden,'bubble stays open while the pointer is inside it');
   ptr('pointerout',tipEl,d.body);await wait(320);ok(tipEl.hidden,'bubble closes after the pointer leaves it');
   // switch to LoreOut rules
+  const spY=+txt(w,'spLeft');ok(d.getElementById('rulesNote').textContent.includes('21 S.P.E.C.I.A.L. points'),'YAE rules: 21 creation points');
   click(w,d.querySelector('[data-rules="l"]'));
+  ok(+txt(w,'spLeft')===spY+7&&d.getElementById('rulesNote').textContent.includes('28 S.P.E.C.I.A.L. points'),'LoreOut rules: 28 creation points (uSPECIALPoints 35)');
   ok(d.querySelectorAll('#bgs .chip').length===41,'41 backgrounds in LoreOut rules');
   ok(d.querySelectorAll('#bgPk .chip').length===5,'5 skill packages in LoreOut rules');
   ok(skill(w,'Artillery')===26,'tag adds 15 under LoreOut');

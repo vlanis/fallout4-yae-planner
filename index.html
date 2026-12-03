@@ -179,7 +179,7 @@ button:disabled{opacity:.35;cursor:not-allowed;border-color:var(--line)}
   <div class="row"><input id="name" type="text" placeholder="Build name, for example Stealth sniper" aria-label="Build name" style="flex:1 1 260px"><input id="q" type="search" placeholder="Search perks, traits, backgrounds…" aria-label="Search" style="flex:1 1 220px"></div>
 
   <h2>S.P.E.C.I.A.L.</h2>
-  <p class="note" style="margin-top:0">Every attribute starts at 1, with 21 points to spend. Each skill starts at 2 × its attribute + Luck (Gambling and Opportunity use Luck only). Training ranks, bobbleheads and the one You're SPECIAL! book raise the base attribute, so they raise skills and skill points too. The book can raise any one attribute up to 10. A bobblehead can take an attribute to 11.</p>
+  <p class="note" style="margin-top:0">Every attribute starts at 1, with <span id="poolN">21</span> points to spend. Each skill starts at 2 × its attribute + Luck (Gambling and Opportunity use Luck only). Training ranks, bobbleheads and the one You're SPECIAL! book raise the base attribute, so they raise skills and skill points too. The book can raise any one attribute up to 10. A bobblehead can take an attribute to 11.</p>
   <div class="spec" id="spec"></div>
 
   <h2>Traits <span class="cnt" id="trCount"></span></h2>
@@ -226,7 +226,9 @@ button:disabled{opacity:.35;cursor:not-allowed;border-color:var(--line)}
 {
 const DATA=JSON.parse(document.getElementById("yaedata").textContent);
 // Rule sets: "l" = LoreOut modpack overrides, "y" = You Are Exceptional on its own.
-const RULES={l:{name:"LoreOut",tag:15,note:"YAE as changed by the LoreOut modpack."},y:{name:"You Are Exceptional",tag:20,note:"YAE on its own, with its MCM defaults."}};
+// pool = S.P.E.C.I.A.L. points to spend at creation: uSPECIALPoints minus the 7 every attribute starts with (vanilla 28, LoreOutPerks.esp 35)
+const RULES={l:{name:"LoreOut",tag:15,pool:28,note:"YAE as changed by the LoreOut modpack."},y:{name:"You Are Exceptional",tag:20,pool:21,note:"YAE on its own, with its MCM defaults."}};
+const pool=()=>RULES[S.rs].pool;
 // Fixed game rules, from the plugin's globals, scripts and MCM defaults.
 const DEF={
   tags:3,     // yaeTagSkillsNumber (Multitalented adds one)
@@ -235,7 +237,6 @@ const DEF={
   intMod:1,   // yaeIntelligenceSkillPointModifier: + Intelligence x this per level
   edu:3,      // yaePerkEducatedSkillPointModifier
   cap:100,    // overrideMaxSkillsValue
-  pool:21,    // S.P.E.C.I.A.L. points at character creation
   acap:10,    // Training ranks need the attribute below 10
   traits:2,   // yaeTraitsNumber
   trade:25    // skill points per perk point in the exchange
@@ -478,7 +479,7 @@ function renderSpec(){
 }
 function setAttr(k,f,v){
   const a=S.spec[k],cap=DEF.acap;
-  if(f==="c"){const room=DEF.pool-(specUsed()-(a.c-1));a.c=Math.max(1,Math.min(cap-a.l-bookOn(k),room+1,Math.round(v)||1))}
+  if(f==="c"){const room=pool()-(specUsed()-(a.c-1));a.c=Math.max(1,Math.min(cap-a.l-bookOn(k),room+1,Math.round(v)||1))}
   else{v=Math.round(v)||0;
     if(v>a.l){while(a.l<v&&a.l<TR_MAX&&attr(k)<cap)a.l++}
     else a.l=Math.max(0,v);
@@ -488,7 +489,7 @@ function setAttr(k,f,v){
 function stats(){
   if(typeof refreshTip==="function")setTimeout(refreshTip,0);
   $("lvlOut").textContent=S.level;$("lvl").value=S.level;$("perLvl").textContent=perLevel();
-  const sl=DEF.pool-specUsed();$("spLeft").textContent=sl;$("spBox").classList.toggle("over",sl<0);
+  const sl=pool()-specUsed();$("spLeft").textContent=sl;$("spBox").classList.toggle("over",sl<0);
   const left=total()-spent();$("ptsLeft").textContent=left;$("ptsBox").classList.toggle("over",left<0);
   const pl=ppEarned()-ppSpent();$("ppLeft").textContent=pl;$("ppBox").classList.toggle("over",pl<0);
   $("tagCount").textContent=S.tags.length+"/"+tagMax();
@@ -505,7 +506,7 @@ function stats(){
   $("sum").innerHTML=`<p style="margin:0"><b>${esc(S.name||"Unnamed build")}</b>, level ${S.level}, ${esc(RULES[S.rs].name)} rules.</p>${ud}
    <p>Skill points: ${total()} earned (${levelPts()} from ${S.level-1} level-up${S.level===2?"":"s"}, each paid with the Intelligence and Educated you had at that moment${bonusPts()?`; plus ${bonusPts()} from Equivalent Exchange`:""}${S.trade?`; minus ${DEF.trade*S.trade} traded`:""}), ${spent()} spent${left<0?`, <span class="warn">${-left} over budget</span>`:""}. Next level-up: ${perLevel()} (${hasT("Underdog Adventure")?"none with Underdog Adventure":`${DEF.per}${hasT("Built Different")?" flat, Built Different":` + Intelligence ${intAt(S.level)}`}${eduAt(S.level)?` + Educated ${DEF.edu}`:""}`}).</p>
    <p>Perk points: ${ppEarned()} earned (1 per level, 2 on every fifth level${S.trade?`, plus ${S.trade} traded`:""}), ${ppSpent()} spent${pl<0?`, <span class="warn">${-pl} over budget</span>`:""}.</p>
-   <p>S.P.E.C.I.A.L.: ${ATTR.map(([k])=>k+" "+attr(k)).join(" · ")} <span class="note">(${specUsed()} of ${DEF.pool} creation points, ${laterUsed()} training ranks${S.book?`, You're SPECIAL! on ${AFULL[S.book]}`:""})</span></p>
+   <p>S.P.E.C.I.A.L.: ${ATTR.map(([k])=>k+" "+attr(k)).join(" · ")} <span class="note">(${specUsed()} of ${pool()} creation points, ${laterUsed()} training ranks${S.book?`, You're SPECIAL! on ${AFULL[S.book]}`:""})</span></p>
    <p>Tag skills: ${S.tags.length?S.tags.map(esc).join(", "):"none"}<br>Traits: ${traits}<br>Background: ${S.bg?esc(S.bg):"none"}<br>Highest skills: ${top.map(([n,v])=>esc(n)+" "+v).join(", ")}</p>
    <div>Perks:${perks}</div>`;
 }
@@ -581,7 +582,7 @@ document.querySelectorAll("[data-pip]").forEach(r=>r.addEventListener("input",()
 $("pipReset").onclick=()=>{setPip(PIP_DEF);syncHash()};
 function renderRules(){
   document.querySelectorAll("[data-rules]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rules===S.rs)));
-  $("rulesNote").textContent=RULES[S.rs].note+` Tag bonus +${RULES[S.rs].tag}.`;
+  $("poolN").textContent=pool();$("rulesNote").textContent=RULES[S.rs].note+` Tag bonus +${RULES[S.rs].tag}, ${pool()} S.P.E.C.I.A.L. points at creation.`;
 }
 function all(){
   $("name").value=S.name;

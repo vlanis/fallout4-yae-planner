@@ -110,7 +110,7 @@ Requirement tokens: `Lv N`, `<Skill> N`, `<Attribute> N`, `<Attribute> at most N
 | Traits | pick 2, +1 with NeverEnding Backstory | `yaeTraitsNumber` |
 | Backgrounds | pick 1; skill changes; bonus perks are free (perklines rank up at levels 1/10/20, 2-rank at 1/10, Pre-war Presence at 1/5/10/15/20). Plus 5 Skill Packages (+10 to one skill group, no perks or gear) that `InitScript.AddBackgrounds` adds to the same menu in both rule sets; they take the same pick | `QF_yaeBackgroundsQuest` (stages 901-905 for packages), `SkillPointsTriggerScript`, `InitScript` |
 | Skill cap | 100 | `PRKF/yaePerkMenu.ini` |
-| S.P.E.C.I.A.L. at creation | 21 points, each attribute 1-10 | vanilla rule, assumed |
+| S.P.E.C.I.A.L. at creation | YAE 21 points, LoreOut 28 (`RULES[rs].pool`); each attribute 1-10 | GMST `uSPECIALPoints` (the total, counting the 1 each attribute starts at): vanilla 28, LoreOutPerks.esp 35 |
 
 Trait effects applied to numbers (`TFX`, `UNDERDOG` in the script):
 - Extrovert: Influence, Persuasion and Zoology +10.
